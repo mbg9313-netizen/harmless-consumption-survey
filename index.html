@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>무해한 소비에 관한 설문조사</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3 {
+      margin-top: 1.4em;
+    }
+
+    fieldset {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px 20px 20px;
+      margin-bottom: 20px;
+    }
+
+    legend {
+      font-weight: 600;
+      padding: 0 6px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    .description {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .likert-section-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .likert-question {
+      margin: 10px 0;
+      padding: 8px 10px;
+      background: #fafafa;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+
+    .likert-label-text {
+      margin-bottom: 6px;
+    }
+
+    .likert-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      font-size: 0.85rem;
+    }
+
+    .likert-options span.scale-hint {
+      margin-right: 8px;
+      font-weight: 500;
+    }
+
+    .likert-option-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .likert-option-label input {
+      margin-bottom: 2px;
+    }
+
+    button {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-right: 8px;
+    }
+
+    button[type="submit"] {
+      background: #1976d2;
+      color: white;
+    }
+
+    button[type="button"] {
+      background: #e0e0e0;
+    }
+
+    #result {
+      width: 100%;
+      box-sizing: border-box;
+      height: 200px;
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .required-note {
+      font-size: 0.85rem;
+      color: #999;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>무해한 소비에 관한 설문조사</h1>
+  <p class="description">
+    무해한 소비란, 나에게·사회에·환경에·타인에게 해를 끼치지 않는 소비를 의미합니다.<br />
+    예) 친환경, 윤리적, 소소한 기쁨을 주는, 편안한 제품/브랜드/점포의 소비
+  </p>
+
+  <form id="surveyForm">
+    <!-- 섹션 1: 무해한 소비 경험 -->
+    <fieldset>
+      <legend>1. 무해한 소비 경험</legend>
+
+      <label for="q1_text">1) 귀하께서 무해한 소비를 하시는 것은 무엇인지 자유롭게 모두 적어주세요.</label>
+      <textarea id="q1_text" name="q1_text" rows="4" placeholder="예시: 친환경 생필품, 윤리적 패션 브랜드, 동물실험을 하지 않는 화장품 등"></textarea>
+
+      <label for="q2_percent">0) 귀하의 전체 소비를 100으로 보았을 때, 무해한 소비가 차지하는 비중은 몇 %입니까?</label>
+      <input
+        id="q2_percent"
+        name="q2_percent"
+        type="number"
+        min="0"
+        max="100"
+        placeholder="예: 25 (숫자만 입력)"
+      />
+    </fieldset>
+
+    <!-- JS로 Likert 섹션들이 여기 렌더링됨 -->
+    <div id="likertSections"></div>
+
+    <!-- 섹션 7: 인구통계 -->
+    <fieldset>
+      <legend>7. 인구통계</legend>
+
+      <label for="gender">49) 귀하의 성별은?</label>
+      <div>
+        <label>
+          <input type="radio" name="gender" value="남" />
+          남
+        </label>
+        <label>
+          <input type="radio" name="gender" value="여" />
+          여
+        </label>
+        <label>
+          <input type="radio" name="gender" value="무응답" />
+          응답하고 싶지 않음
+        </label>
+      </div>
+
+      <label for="age">50) 귀하의 연령은? (만 나이)</label>
+      <input id="age" name="age" type="number" min="10" max="120" placeholder="예: 21" />
+    </fieldset>
+
+    <p class="required-note">
+      ※ 이 설문은 예시/연구용이며, 아래 버튼을 누르면 응답이 화면에만 정리됩니다.
+      (별도 서버 저장 없음 – 복사해서 직접 저장하세요.)
+    </p>
+
+    <button type="submit">제출 및 응답 보기</button>
+    <button type="button" id="clearBtn">응답 지우기</button>
+  </form>
+
+  <h2>응답 결과 (복사해서 저장하세요)</h2>
+  <textarea id="result" readonly placeholder="제출 버튼을 누르면 이곳에 JSON 형태로 응답이 표시됩니다."></textarea>
+
+  <script>
+    // Likert(1~7) 문항 섹션 정의
+    const likertSections = [
+      {
+        id: "sec2",
+        title: "2. 해당 제품/서비스/브랜드에 대한 인식 ①",
+        description:
+          "그 제품/서비스/브랜드 소비와 관련해서 다음 문항에 대해 귀하의 의견을 표시해 주세요. (1=전혀 아니다, 7=정말 그렇다, 4=보통)",
+        prefix: "s2_q",
+        questions: [
+          "1. 안전하다.",
+          "2. 편안하다.",
+          "3. 포근하다.",
+          "4. 심리적 안정을 느낀다.",
+          "5. 위험이 없다.",
+          "6. 해롭지 않다.",
+          "7. 피해를 주지 않는다.",
+          "8. 혐오스럽지 않다.",
+          "9. 지나치게 자극적이지 않다.",
+          "10. 너무 열정적이지 않다.",
+          "11. 치열하게 경쟁적이지 않다.",
+          "12. 억세고 강하지 않다.",
+          "13. 기분이 좋다.",
+          "14. 즐겁다.",
+          "15. 작은 위로가 있다.",
+          "16. 긍정적인 경험을 한다.",
+          "17. 유익하다.",
+          "18. 도움이 된다.",
+          "19. 소소한 행복감을 느낀다.",
+          "20. 만족감을 느낀다."
+        ]
+      },
+      {
+        id: "sec3",
+        title: "3. 해당 제품/서비스/브랜드에 대한 인식 ② (감정·힐링·신뢰감 등)",
+        description:
+          "그 제품/서비스/브랜드는 귀하에게 다음과 같은 것을 주나요? (1=전혀 아니다, 7=정말 그렇다)",
+        prefix: "s3_q",
+        questions: [
+          "21. 자부심을 준다.",
+          "22. 자랑스럽다는 느낌을 준다.",
+          "23. 뿌듯함을 준다.",
+          "24. 힐링을 준다.",
+          "25. 뭔가 치유함을 준다.",
+          "26. 위안과 위로감을 준다.",
+          "27. 안정감을 준다.",
+          "28. 불안감을 없애준다.",
+          "29. 스트레스를 감소시켜 준다.",
+          "30. 신뢰감을 준다.",
+          "31. 믿음을 준다.",
+          "32. 진정성의 느낌을 준다.",
+          "33. 친밀감을 준다.",
+          "34. 친구라는 느낌을 준다.",
+          "35. 가까운 사이라는 느낌을 준다."
+        ]
+      },
+      {
+        id: "sec4",
+        title: "4. 계속 이용(소비) 의향",
+        description:
+          "귀하께서는 이 제품/서비스/브랜드를 계속 이용(소비)할 의향이 있으신가요? (1=전혀 아니다, 7=정말 그렇다)",
+        prefix: "s4_q",
+        questions: [
+          "36. 이것을 계속 이용할 것이다.",
+          "37. 별일이 없는 한 계속 사용할 것 같다.",
+          "38. 계속 이용하는 것이 어렵지 않다.",
+          "39. 필요하다면 남들에게도 권하고 싶다.",
+          "40. 남들에게도 이것을 추천할 의향이 있다.",
+          "41. 남들에게도 이것을 알려주고 싶다."
+        ]
+      },
+      {
+        id: "sec5",
+        title: "5. 전반적인 삶에 대한 의견",
+        description:
+          "귀하의 전반적인 삶에 대해서 다음의 의견을 표시해 주십시오. (1=전혀 그렇지 않다, 7=정말 그렇다)",
+        prefix: "s5_q",
+        questions: [
+          "42. 전반적으로 현재의 삶에 대해 만족한다.",
+          "43. 나는 대체로 만족과 행복감을 느낀다.",
+          "44. 나는 불안과 스트레스가 그리 많지 않다.",
+          "45. 나는 성장하고 발전하고 있다고 느낀다."
+        ]
+      },
+      {
+        id: "sec6",
+        title: "6. 기업에 대한 생각",
+        description:
+          "기업에 대한 귀하의 평소 생각을 번호에 표시해 주십시오. (1=전혀 아니다, 7=정말 그렇다)",
+        prefix: "s6_q",
+        questions: [
+          "46. 기업은 사회와 환경을 생각해야 하고, 유해한 기업활동을 해서는 안 된다.",
+          "47. 영리를 추구하는 기업이라도 양심과 도덕을 가지고 올바르게 기업활동을 해야 한다.",
+          "48. 기업은 싸고 품질 좋은 제품만 만들면 되지, 윤리와 도덕성을 요구해서는 안 된다."
+        ]
+      }
+    ];
+
+    function renderLikertSections() {
+      const container = document.getElementById("likertSections");
+
+      likertSections.forEach((section) => {
+        const fieldset = document.createElement("fieldset");
+        const legend = document.createElement("legend");
+        legend.textContent = section.title;
+        fieldset.appendChild(legend);
+
+        const desc = document.createElement("p");
+        desc.className = "description";
+        desc.textContent = section.description;
+        fieldset.appendChild(desc);
+
+        section.questions.forEach((qText, i) => {
+          const name = section.prefix + (i + 1);
+
+          const qDiv = document.createElement("div");
+          qDiv.className = "likert-question";
+
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "likert-label-text";
+          labelDiv.textContent = qText;
+          qDiv.appendChild(labelDiv);
+
+          const optionsDiv = document.createElement("div");
+          optionsDiv.className = "likert-options";
+
+          const hintSpan = document.createElement("span");
+          hintSpan.className = "scale-hint";
+          hintSpan.textContent = "1 ~ 7 중 선택";
+          optionsDiv.appendChild(hintSpan);
+
+          for (let value = 1; value <= 7; value++) {
+            const optLabel = document.createElement("label");
+            optLabel.className = "likert-option-label";
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = name;
+            input.value = String(value);
+
+            const span = document.createElement("span");
+            span.textContent = value;
+
+            optLabel.appendChild(input);
+            optLabel.appendChild(span);
+            optionsDiv.appendChild(optLabel);
+          }
+
+          qDiv.appendChild(optionsDiv);
+          fieldset.appendChild(qDiv);
+        });
+
+        container.appendChild(fieldset);
+      });
+    }
+
+    // 폼 제출 시 응답을 JSON으로 정리해서 화면에 표시
+    function setupFormHandler() {
+      const form = document.getElementById("surveyForm");
+      const resultArea = document.getElementById("result");
+      const clearBtn = document.getElementById("clearBtn");
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(form);
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+          if (data[key] === undefined) {
+            data[key] = value;
+          } else if (Array.isArray(data[key])) {
+            data[key].push(value);
+          } else {
+            data[key] = [data[key], value];
+          }
+        }
+
+        // 타임스탬프 추가
+        data._submitted_at = new Date().toISOString();
+
+        const json = JSON.stringify(data, null, 2);
+        resultArea.value = json;
+        alert("응답이 아래에 정리되었습니다. 복사해서 저장해 주세요.");
+        console.log("설문 응답:", data);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        if (confirm("모든 응답을 지우시겠습니까?")) {
+          form.reset();
+          resultArea.value = "";
+        }
+      });
+    }
+
+    // 초기 실행
+    renderLikertSections();
+    setupFormHandler();
+  </script>
+</body>
+</html>
